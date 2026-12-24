@@ -464,12 +464,25 @@ class TikTok:
     async def account_detail_txt(
         self,
     ):
-        await self._read_from_txt(
-            tiktok=False,
-            type_="user",
-            error=_("从文本文档提取账号 sec_user_id 失败"),
-            callback=self.__account_detail_handle,
-        )
+        await self._account_detail_txt_stream(tiktok=False)
+
+    async def _account_detail_txt_stream(
+        self,
+        tiktok=False,
+    ):
+        if not (text := self.txt_inquire()):
+            return
+        link_obj = self.links_tiktok if tiktok else self.links
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            links = await link_obj.run(line, type_="user")
+            if not links:
+                self.logger.warning(
+                    _("从文本文档提取账号 sec_user_id 失败")
+                )
+                continue
+            await self.__account_detail_handle(links, tiktok=tiktok)
 
     async def _read_from_txt(
         self,
@@ -502,12 +515,7 @@ class TikTok:
     async def account_detail_txt_tiktok(
         self,
     ):
-        await self._read_from_txt(
-            tiktok=True,
-            type_="user",
-            error=_("从文本文档提取账号 sec_user_id 失败"),
-            callback=self.__account_detail_handle,
-        )
+        await self._account_detail_txt_stream(tiktok=True)
 
     async def __account_detail_handle(
         self,
