@@ -413,7 +413,7 @@ class APIServer(TikTok):
                 - **search_range**: 搜索范围；可选参数
                 - **content_type**: 内容形式；可选参数
                 
-                **部分参数传入规则请查阅文档**: [参数含义](https://github.com/JoeanAmier/TikTokDownloader/wiki/Documentation#%E9%87%87%E9%9B%86%E6%90%9C%E7%B4%A2%E7%BB%93%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%8A%96%E9%9F%B3)
+                **部分参数传入规则请查阅文档**: [参数含义](https://github.com/holll/TikTokDownloader/wiki/Documentation#%E9%87%87%E9%9B%86%E6%90%9C%E7%B4%A2%E7%BB%93%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%8A%96%E9%9F%B3)
                 """)
             ),
             tags=[_("抖音")],
@@ -443,7 +443,7 @@ class APIServer(TikTok):
                 - **duration**: 视频时长；可选参数
                 - **search_range**: 搜索范围；可选参数
                 
-                **部分参数传入规则请查阅文档**: [参数含义](https://github.com/JoeanAmier/TikTokDownloader/wiki/Documentation#%E9%87%87%E9%9B%86%E6%90%9C%E7%B4%A2%E7%BB%93%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%8A%96%E9%9F%B3)
+                **部分参数传入规则请查阅文档**: [参数含义](https://github.com/holll/TikTokDownloader/wiki/Documentation#%E9%87%87%E9%9B%86%E6%90%9C%E7%B4%A2%E7%BB%93%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%8A%96%E9%9F%B3)
                 """)
             ),
             tags=[_("抖音")],
@@ -471,7 +471,7 @@ class APIServer(TikTok):
                 - **douyin_user_fans**: 粉丝数量；可选参数
                 - **douyin_user_type**: 用户类型；可选参数
                 
-                **部分参数传入规则请查阅文档**: [参数含义](https://github.com/JoeanAmier/TikTokDownloader/wiki/Documentation#%E9%87%87%E9%9B%86%E6%90%9C%E7%B4%A2%E7%BB%93%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%8A%96%E9%9F%B3)
+                **部分参数传入规则请查阅文档**: [参数含义](https://github.com/holll/TikTokDownloader/wiki/Documentation#%E9%87%87%E9%9B%86%E6%90%9C%E7%B4%A2%E7%BB%93%E6%9E%9C%E6%95%B0%E6%8D%AE%E6%8A%96%E9%9F%B3)
                 """)
             ),
             tags=[_("抖音")],

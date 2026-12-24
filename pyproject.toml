@@ -24,7 +24,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/JoeanAmier/TikTokDownloader"
+Repository = "https://github.com/holll/TikTokDownloader"
 
 [tool.uv.pip]
 index-url = "https://pypi.org/simple"

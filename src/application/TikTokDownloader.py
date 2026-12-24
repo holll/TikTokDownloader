@@ -341,7 +341,7 @@ class TikTokDownloader:
     async def __write_cookie(self, read: bool = True, tiktok: bool = False):
         self.console.print(
             _("Cookie 获取教程：")
-            + "https://github.com/JoeanAmier/TikTokDownloader/blob/master/docs/Cookie%E8%8E%B7%E5%8F%96%E6"
+            + "https://github.com/holll/TikTokDownloader/blob/master/docs/Cookie%E8%8E%B7%E5%8F%96%E6"
             "%95%99%E7%A8%8B.md"
         )
         if read:

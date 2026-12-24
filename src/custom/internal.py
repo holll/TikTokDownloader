@@ -16,10 +16,10 @@ PROJECT_NAME = f"DouK-Downloader V{VERSION_MAJOR}.{VERSION_MINOR} {
     'Beta' if VERSION_BETA else 'Stable'
 }"
 
-REPOSITORY = "https://github.com/JoeanAmier/TikTokDownloader"
+REPOSITORY = "https://github.com/holll/TikTokDownloader"
 LICENCE = "GNU General Public License v3.0"
-DOCUMENTATION_URL = "https://github.com/JoeanAmier/TikTokDownloader/wiki/Documentation"
-RELEASES = "https://github.com/JoeanAmier/TikTokDownloader/releases/latest"
+DOCUMENTATION_URL = "https://github.com/holll/TikTokDownloader/wiki/Documentation"
+RELEASES = "https://github.com/holll/TikTokDownloader/releases/latest"
 
 DISCLAIMER_TEXT = (
     "关于 DouK-Downloader 的 免责声明：\n"
