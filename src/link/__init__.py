@@ -1,6 +1,3 @@
-from .extractor import Extractor, ExtractorTikTok
+from .extractor import Extractor
 
-__all__ = [
-    "Extractor",
-    "ExtractorTikTok",
-]
+__all__ = ["Extractor"]

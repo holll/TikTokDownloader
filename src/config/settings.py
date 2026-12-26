@@ -19,78 +19,26 @@ __all__ = ["Settings"]
 class Settings:
     encode = "UTF-8-SIG" if system() == "Windows" else "UTF-8"
     default = {
-        "accounts_urls": [
-            {
-                "mark": "",
-                "url": "",
-                "tab": "",
-                "earliest": "",
-                "latest": "",
-                "enable": True,
-            },
-        ],
-        "accounts_urls_tiktok": [
-            {
-                "mark": "",
-                "url": "",
-                "tab": "",
-                "earliest": "",
-                "latest": "",
-                "enable": True,
-            },
-        ],
-        "mix_urls": [
-            {
-                "mark": "",
-                "url": "",
-                "enable": True,
-            },
-        ],
-        "mix_urls_tiktok": [
-            {
-                "mark": "",
-                "url": "",
-                "enable": True,
-            },
-        ],
-        "owner_url": {
-            "mark": "",
-            "url": "",
-            "uid": "",
-            "sec_uid": "",
-            "nickname": "",
-        },
-        "owner_url_tiktok": None,
+        "accounts_urls": [{"mark": "", "url": "", "earliest": "", "latest": "", "enable": True}],
         "root": "",
-        "folder_name": "Download",
         "name_format": "create_time type nickname desc",
         "desc_length": 64,
         "name_length": 128,
-        "date_format": "%Y-%m-%d %H:%M:%S",
+        "truncate": 50,
+        "date_format": "%Y-%m-%d %H.%M.%S",
         "split": "-",
         "folder_mode": False,
-        "music": False,
-        "truncate": 50,
-        "storage_format": "",
-        "cookie": "",
-        "cookie_tiktok": "",
         "dynamic_cover": False,
         "static_cover": False,
+        "cookie": "",
         "proxy": "",
-        "proxy_tiktok": "",
-        "twc_tiktok": "",
         "download": True,
         "max_size": 0,
-        "chunk": 1024 * 1024 * 2,  # 每次从服务器接收的数据块大小
+        "chunk": 1024 * 1024 * 2,
         "timeout": 10,
-        "max_retry": 5,  # 重试最大次数
+        "max_retry": 5,
         "max_pages": 0,
-        "run_command": "",
-        "ffmpeg": "",
-        "live_qualities": "",
         "original_quality": False,
-        "douyin_platform": True,
-        "tiktok_platform": True,
         "browser_info": {
             "impersonate": IMPERSONATE,
             "pc_libra_divert": "Mac",
@@ -104,38 +52,8 @@ class Settings:
             "os_version": "10.15.7",
             "webid": "",
         },
-        "browser_info_tiktok": {
-            "impersonate": IMPERSONATE,
-            "app_language": "zh-Hans",
-            "browser_language": "zh-CN",
-            "browser_name": "Mozilla",
-            "browser_platform": "MacIntel",
-            "browser_version": "5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-            "language": "zh-Hans",
-            "os": "mac",
-            "priority_region": "US",
-            "region": "US",
-            "tz_name": "Asia/Shanghai",
-            "webcast_language": "zh-Hans",
-            "device_id": "",
-        },
     }  # 默认配置
     rename_params = (
-        (
-            "default_mode",
-            "run_command",
-            "",
-        ),
-        (
-            "update_cookie",
-            "douyin_platform",
-            True,
-        ),
-        (
-            "update_cookie_tiktok",
-            "tiktok_platform",
-            True,
-        ),
         (
             "original_cover",
             "static_cover",
@@ -179,7 +97,7 @@ class Settings:
     def __check(self, data: dict) -> dict:
         data = self.__compatible_with_old_settings(data)
         update = False
-        for key in ["browser_info", "browser_info_tiktok"]:
+        for key in ["browser_info"]:
             if "User-Agent" in data.get(key, {}):
                 del data[key]
         for i, j in self.default.items():

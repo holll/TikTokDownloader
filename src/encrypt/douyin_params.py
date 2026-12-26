@@ -28,39 +28,10 @@ from .websign import sign as web_sign
 __all__ = ["DouYinParams"]
 
 
-# ============================================================
-# 抖音签名保护接口列表
-#
-# 抖音并非对所有接口做签名保护：其网页 SDK（runtime_bundler_34.js）
-# 的 webSign 策略在 config.protectedHost["www.douyin.com"].GET 中
-# 声明了需要附加 x-secsdk-web-signature 的确切路径，列表照此复制。
-# 实测（2026-09-08，每接口 8 次请求，纯 Python 签名）：
-#
-#     /aweme/v1/web/user/profile/other/   未保护   8/8 返回数据
-#     /aweme/v1/web/comment/list/         未保护   8/8 返回数据
-#     /aweme/v1/web/aweme/detail/         受保护   3/8，其余 403 Uifid Not Found
-#     /aweme/v1/web/aweme/post/           受保护   3/8，其余 403 Uifid Not Found
-#
-# POST 列表是 GET 列表的子集，故不区分请求方法：将仅 POST 的路径
-# 按 GET 同样对待，最多多算一次签名，不会被平台拒绝。
-# ============================================================
-
+# 精简版实际调用的主页作品接口需要 A-Bogus/WebSign。
 DOUYIN_SIGNED_PATHS: frozenset[str] = frozenset(
     {
-        "/aweme/v1/web/aweme/detail/",
         "/aweme/v1/web/aweme/post/",
-        "/aweme/v1/web/aweme/favorite/",
-        "/aweme/v1/web/aweme/listcollection/",
-        "/aweme/v1/web/mix/aweme/",
-        "/aweme/v1/web/tab/feed/",
-        "/aweme/v1/web/mix/list/",
-        "/aweme/v1/web/music/aweme/",
-        "/aweme/v1/web/music/list/",
-        "/aweme/v1/web/mix/detail/",
-        "/aweme/v1/web/mix/listcollection/",
-        "/aweme/v1/web/music/detail/",
-        "/aweme/v1/web/collects/list/",
-        "/aweme/v1/web/collects/video/list/",
     }
 )
 

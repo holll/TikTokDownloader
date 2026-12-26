@@ -1,10 +1,7 @@
 from cx_Freeze import Executable, setup
 
 build_exe_options = {
-    "packages": [
-        "rich",
-        "uvicorn",
-    ],
+    "packages": ["rich"],
     "include_files": [
         ("locale", "locale"),
         ("static", "static"),

@@ -1,2 +1,3 @@
 from .logger import Logger
-from .params import Params
+
+__all__ = ["Logger"]

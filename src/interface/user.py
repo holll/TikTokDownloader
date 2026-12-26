@@ -1,17 +1,16 @@
-from typing import TYPE_CHECKING, Callable, Coroutine, Type, Union
+from typing import TYPE_CHECKING, Callable, Coroutine, Type
 
 from src.interface.template import API
 from src.translation import _
 
 if TYPE_CHECKING:
     from src.config import Parameter
-    from src.testers import Params
 
 
 class User(API):
     def __init__(
         self,
-        params: Union["Parameter", "Params"],
+        params: "Parameter",
         cookie: str = "",
         proxy: str | None = None,
         sec_user_id: str = ...,
@@ -77,20 +76,3 @@ class User(API):
             "version_code": "170400",
             "version_name": "17.4.0",
         }
-
-
-async def test():
-    from src.testers import Params
-
-    async with Params() as params:
-        i = User(
-            params,
-            sec_user_id="",
-        )
-        print(await i.run())
-
-
-if __name__ == "__main__":
-    from asyncio import run
-
-    run(test())

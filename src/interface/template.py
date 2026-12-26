@@ -1,5 +1,5 @@
 from time import time
-from typing import TYPE_CHECKING, Callable, Coroutine, Type, Union
+from typing import TYPE_CHECKING, Callable, Coroutine, Type
 
 from curl_cffi.requests import AsyncSession, get, post
 from rich.progress import (
@@ -21,13 +21,9 @@ from ..translation import _
 
 if TYPE_CHECKING:
     from ..config import Parameter
-    from ..encrypt import DouYinParams, TikTokParams
-    from ..testers import Params
+    from ..encrypt import DouYinParams
 
-__all__ = [
-    "API",
-    "APITikTok",
-]
+__all__ = ["API"]
 
 
 class API:
@@ -71,7 +67,7 @@ class API:
 
     def __init__(
         self,
-        params: Union["Parameter", "Params"],
+        params: "Parameter",
         cookie: str = "",
         proxy: str | None = None,
         *args,
@@ -512,98 +508,3 @@ class API:
         for item in data[start:end]:
             self.response.append(item)
         # self.response.extend(data[start:end])
-
-
-class APITikTok(API):
-    domain = "https://www.tiktok.com/"
-    short_domain = ""
-    referer = f"{domain}explore"
-    params = {
-        "WebIdLastTime": int(time()),
-        "aid": "1988",
-        "app_language": "en",
-        "app_name": "tiktok_web",
-        "browser_language": "zh-SG",
-        "browser_name": "Mozilla",
-        "browser_online": "true",
-        "browser_platform": "MacIntel",
-        "browser_version": "5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-        "channel": "tiktok_web",
-        "cookie_enabled": "true",
-        "data_collection_enabled": "true",
-        "device_id": "",
-        "device_platform": "web_pc",
-        "enable_cache": "true",
-        "focus_state": "true",
-        "from_page": "user",
-        "history_len": "4",
-        "is_fullscreen": "false",
-        "is_page_visible": "true",
-        "language": "en",
-        "os": "mac",
-        "priority_region": "US",
-        "referer": "",
-        "region": "US",
-        "screen_height": "864",
-        "screen_width": "1536",
-        "tz_name": "Asia/Shanghai",
-        "user_is_login": "true",
-        "webcast_language": "en",
-        "msToken": "",
-    }
-
-    def __init__(
-        self,
-        params: Union["Parameter", "Params"],
-        cookie: str = "",
-        proxy: str | None = None,
-        *args,
-        **kwargs,
-    ):
-        super().__init__(params, cookie, proxy, *args, **kwargs)
-        self.tiktok_params: "TikTokParams" = params.tiktok_params
-        self.headers = params.headers_tiktok.copy()
-        self.cookie = cookie
-        self.client: AsyncSession = params.client_tiktok
-        self.impersonate = params.impersonate_tiktok
-        self.user_agent_tiktok = params.user_agent_tiktok
-        self.set_temp_cookie(cookie)
-
-    async def request_data(
-        self,
-        url: str,
-        params: dict = None,
-        data: dict = None,
-        method="GET",
-        headers: dict = None,
-        finished=False,
-        **kwargs,
-    ):
-        return await super().request_data(
-            url=url,
-            params=params,
-            data=data,
-            method=method,
-            headers=headers,
-            finished=finished,
-            **kwargs,
-        )
-
-    def deal_url_params(
-        self,
-        url: str,
-        params: dict,
-        data: dict | None = None,
-        method="GET",
-        **kwargs,
-    ) -> str:
-        if params:
-            return self.tiktok_params.sign_url(
-                url,
-                params,
-                data,
-                method,
-                user_agent=self.user_agent_tiktok,
-                ms_token=self.params["msToken"],
-            )
-        return ""

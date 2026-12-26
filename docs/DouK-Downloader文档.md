@@ -1,3 +1,6 @@
+> [!NOTE]
+> 本页是旧版功能的历史文档（下文的 Python 3.12 要求也仅适用于旧版）。当前精简版支持 Debian 12 自带的 Python 3.11，安装、Cookie 配置及归档说明请参阅[当前 README](../README.md)。
+
 <div align="center">
 <img src="https://github.com/holll/TikTokDownloader/blob/master/static/images/DouK-Downloader.png" alt="DouK-Downloader" height="256" width="256"><br>
 <h1>DouK-Downloader 项目文档</h1>
@@ -11,7 +14,6 @@
 <img alt="Static Badge" src="https://img.shields.io/badge/Python-≥3.12-b8e994?style=flat-square&logo=python&labelColor=3dc1d3">
 <img alt="GitHub release (with filter)" src="https://img.shields.io/github/v/release/holll/TikTokDownloader?style=flat-square&color=48dbfb">
 <img src="https://img.shields.io/badge/Sourcery-enabled-884898?style=flat-square&color=1890ff" alt="">
-<img alt="Static Badge" src="https://img.shields.io/badge/Docker-badc58?style=flat-square&logo=docker">
 <img alt="GitHub all releases" src="https://img.shields.io/github/downloads/holll/TikTokDownloader/total?style=flat-square&color=ffdd59">
 <br>
 <p>🔥 抖音 / TikTok 平台作品下载/数据采集工具</p>
@@ -62,25 +64,6 @@
 <li>输入抖音作品链接即可下载作品文件</li>
 </ol>
 <p><b>TikTok 平台功能需要额外设置配置文件 <code>browser_info_tiktok</code> 的 <code>device_id</code> 参数，否则 TikTok 平台功能可能无法正常使用！参数获取方式与 Cookie 类似，详见 <a href="https://github.com/holll/TikTokDownloader/blob/master/docs/Cookie%E8%8E%B7%E5%8F%96%E6%95%99%E7%A8%8B.md">Cookie 获取教程</a></b></p>
-<h2>Docker 容器</h2>
-<ol>
-<li>获取镜像</li>
-<ul>
-<li>方式一：使用 <code>Dockerfile</code> 文件构建镜像</li>
-<li>方式二：使用 <code>docker pull joeanamier/tiktok-downloader</code> 命令拉取镜像</li>
-<li>方式三：使用 <code>docker pull ghcr.io/joeanamier/tiktok-downloader</code> 命令拉取镜像</li>
-</ul>
-<li>创建容器：<code>docker run --name 容器名称(可选) -p 主机端口号:5555 -v tiktok_downloader_volume:/app/Volume -it &lt;镜像名称&gt;</code>
-</li>
-<br><b>注意：</b>此处的 <code>&lt;镜像名称&gt;</code> 需与您在第一步中使用的镜像名称保持一致（例如 <code>joeanamier/tiktok-downloader</code> 或 <code>ghcr.io/joeanamier/tiktok-downloader</code>）
-<li>运行容器
-<ul>
-<li>启动容器：<code>docker start -i 容器名称/容器 ID</code></li>
-<li>重启容器：<code>docker restart -i 容器名称/容器 ID</code></li>
-</ul>
-</li>
-</ol>
-<p>Docker 容器无法直接访问宿主机的文件系统，部分功能不可用，例如：<code>从浏览器读取 Cookie</code>；其他功能如有异常请反馈！</p>
 <h1>Cookie 说明</h1>
 <p><a href="https://github.com/holll/TikTokDownloader/blob/master/docs/Cookie%E8%8E%B7%E5%8F%96%E6%95%99%E7%A8%8B.md">点击查看 Cookie 获取教程</a>；无效或失效的 Cookie 会导致程序获取数据失败！</p>
 <ul>
@@ -842,7 +825,6 @@ built with gcc 14.2.0 (crosstool-NG 1.27.0.18_7458341)
 <h2>从剪贴板读取 Cookie</h2>
 <p>参考 <a href="https://github.com/holll/TikTokDownloader/blob/master/docs/Cookie%E8%8E%B7%E5%8F%96%E6%95%99%E7%A8%8B.md">Cookie 提取教程</a>，手动从浏览器复制所需 Cookie 内容至剪贴板，按照程序提示操作；程序会自动读取剪贴板的内容并将有效的 Cookie 写入配置文件。</p>
 <p>成功写入配置文件后，程序会提示当前 Cookie 登录状态！</p>
-<p>此功能在 Docker 容器环境不可用！</p>
 <h2><del>从浏览器读取 Cookie</del></h2>
 <p><del>自动读取本地浏览器的 Cookie 数据，并提取所需 Cookie 写入配置文件。</del></p>
 <p><del>成功写入配置文件后，程序会提示当前 Cookie 登录状态！</del></p>

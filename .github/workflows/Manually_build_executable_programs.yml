@@ -54,11 +54,11 @@ jobs:
 
       - name: 获取构建日期
         run: >-
-          uv run python -c
+          uv run --no-sync --python 3.12 python -c
           "from datetime import datetime; from os import environ; open(environ['GITHUB_ENV'], 'a', encoding='utf-8').write(f'DATE={datetime.now():%Y%m%d}\n')"
 
       - name: 构建可执行文件
-        run: uv run python setup.py build_exe --build-exe dist/DouK-Downloader
+        run: uv run --no-sync --python 3.12 python setup.py build_exe --build-exe dist/DouK-Downloader
 
       - name: 上传待签名构建产物
         if: matrix.sign && env.SIGNPATH_AVAILABLE == 'true'

@@ -1,10 +1,8 @@
 from asyncio import Semaphore, gather
-from datetime import datetime
 from pathlib import Path
 from shutil import move
-from time import time
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Callable, Union
+from typing import TYPE_CHECKING, Callable
 
 from aiofiles import open
 from curl_cffi.requests import Response
@@ -17,7 +15,6 @@ from rich.progress import (
     TextColumn,
     TimeElapsedColumn,
     TimeRemainingColumn,
-    TransferSpeedColumn,
 )
 
 from ..custom import (
@@ -39,7 +36,6 @@ if TYPE_CHECKING:
 
     from ..config import Parameter
     from ..manager import DownloadRecorder
-    from ..module import FFMPEG
     from ..record import BaseLogger
     from ..tools import ColorfulConsole
 
@@ -54,8 +50,6 @@ class Downloader:
         "image/webp": "webp",
         "video/mp4": "mp4",
         "video/quicktime": "mov",
-        "audio/mp4": "m4a",
-        "audio/mpeg": "mp3",
         "application/octet-stream": "mp4",
     }
     WRITE_BUFFER_SIZE = 1024 * 1024 * 100
@@ -67,34 +61,25 @@ class Downloader:
     ):
         self.cleaner = params.CLEANER
         self.client: "AsyncSession" = params.client
-        self.client_tiktok: "AsyncSession" = params.client_tiktok
         self.headers: dict = params.headers_download
-        self.headers_tiktok: dict = params.headers_download_tiktok
         self.user_agent: str = params.user_agent
-        self.user_agent_tiktok: str = params.user_agent_tiktok
         self.log: "BaseLogger" = params.logger
         self.console: "ColorfulConsole" = params.console
         self.root: Path = params.root
-        self.folder_name: str = params.folder_name
         self.name_format: list[str] = params.name_format
         self.desc_length: int = params.desc_length
         self.name_length: int = params.name_length
         self.split: str = params.split
         self.folder_mode: bool = params.folder_mode
-        self.music: bool = params.music
         self.dynamic_cover: bool = params.dynamic_cover
         self.static_cover: bool = params.static_cover
-        # self.cookie = params.cookie
-        # self.cookie_tiktok = params.cookie_tiktok
         self.proxy = params.proxy
-        self.proxy_tiktok = params.proxy_tiktok
         self.download: bool = params.download
         self.max_size: int = params.max_size
         self.chunk: int = params.chunk
         self.max_retry: int = params.max_retry
         self.recorder: "DownloadRecorder" = params.recorder
         self.timeout: int | float = params.timeout
-        self.ffmpeg: "FFMPEG" = params.ffmpeg
         self.cache: Path = params.cache
         self.truncate: int = params.truncate
         self.general_progress_object: Callable[..., Progress | FakeProgress] = (
@@ -138,170 +123,15 @@ class Downloader:
             expand=True,
         )
 
-    def __live_progress_object(self) -> Progress:
-        """直播下载进度条"""
-        return Progress(
-            TextColumn(
-                "[progress.description]{task.description}",
-                style=PROGRESS,
-                justify="left",
-            ),
-            SpinnerColumn(),
-            BarColumn(bar_width=20),
-            "•",
-            TransferSpeedColumn(),
-            "•",
-            TimeElapsedColumn(),
-            console=self.console,
-            transient=True,
-            expand=True,
-        )
-
     async def run(
         self,
-        data: Union[list[dict], list[tuple]],
-        type_: str,
-        tiktok: bool = False,
-        **kwargs,
+        data: list[dict],
+        root: Path,
     ) -> None:
         if not self.download or not data:
             return
         self.log.info(_("开始下载作品文件"))
-        match type_:
-            case "batch":
-                await self.run_batch(data, tiktok, **kwargs)
-            case "detail":
-                await self.run_general(data, tiktok, **kwargs)
-            case "music":
-                await self.run_music(data, **kwargs)
-            case "live":
-                await self.run_live(data, tiktok, **kwargs)
-            case _:
-                raise ValueError
-
-    async def run_batch(
-        self,
-        data: list[dict],
-        tiktok: bool,
-        mode: str = "",
-        mark: str = "",
-        user_id: str = "",
-        user_name: str = "",
-        mix_id: str = "",
-        mix_title: str = "",
-        collect_id: str = "",
-        collect_name: str = "",
-    ) -> None:
-        root = self.storage_folder(
-            mode,
-            *self.data_classification(
-                mode,
-                mark,
-                user_id,
-                user_name,
-                mix_id,
-                mix_title,
-                collect_id,
-                collect_name,
-            ),
-        )
-        await self.batch_processing(
-            data,
-            root,
-            tiktok=tiktok,
-        )
-
-    async def run_general(
-        self,
-        data: list[dict],
-        tiktok: bool,
-        **kwargs,
-    ) -> None:
-        root = self.storage_folder(mode="detail")
-        await self.batch_processing(
-            data,
-            root,
-            tiktok=tiktok,
-        )
-
-    async def run_music(
-        self,
-        data: list[dict],
-        **kwargs,
-    ) -> None:
-        root = self.root.joinpath("Music")
-        tasks = []
-        for i in data:
-            name = self.generate_music_name(i)
-            temp_root, actual_root = self.deal_folder_path(
-                root,
-                name,
-                False,
-            )
-            self.download_music(
-                tasks,
-                name,
-                i["id"],
-                i,
-                temp_root,
-                actual_root,
-                "download",
-                True,
-                type_=_("音乐"),
-            )
-        await self.downloader_chart(
-            tasks, SimpleNamespace(), self.general_progress_object(), **kwargs
-        )
-
-    async def run_live(
-        self,
-        data: list[tuple],
-        tiktok: bool = False,
-        **kwargs,
-    ) -> None:
-        if not data or not self.download:
-            return
-        download_command = []
-        self.generate_live_commands(
-            data,
-            download_command,
-        )
-        self.console.info(
-            _("程序将会调用 ffmpeg 下载直播，关闭 DouK-Downloader 不会中断下载！"),
-        )
-        self.__download_live(download_command, tiktok)
-
-    def generate_live_commands(
-        self,
-        data: list[tuple],
-        commands: list,
-        suffix: str = "mp4",
-    ) -> None:
-        root = self.root.joinpath("Live")
-        root.mkdir(exist_ok=True)
-        for i, f, m in data:
-            name = self.cleaner.filter_name(
-                f"{i['title']}{self.split}{i['nickname']}{self.split}{datetime.now():%Y-%m-%d %H.%M.%S}.{suffix}",
-                f"{int(time())}{self.split}{datetime.now():%Y-%m-%d %H.%M.%S}.{suffix}",
-            )
-            path = root.joinpath(name)
-            commands.append(
-                (
-                    m,
-                    str(path.resolve()),
-                )
-            )
-
-    def __download_live(
-        self,
-        commands: list,
-        tiktok: bool,
-    ) -> None:
-        self.ffmpeg.download(
-            commands,
-            self.proxy_tiktok if tiktok else self.proxy,
-            self.user_agent_tiktok if tiktok else self.user_agent,
-        )
+        await self.batch_processing(data, root)
 
     async def batch_processing(self, data: list[dict], root: Path, **kwargs):
         count = SimpleNamespace(
@@ -309,21 +139,12 @@ class Downloader:
             skipped_image=set(),
             downloaded_video=set(),
             skipped_video=set(),
-            downloaded_live=set(),
-            skipped_live=set(),
         )
         tasks = []
         for item in data:
-            item["desc"] = beautify_string(
-                item["desc"],
-                self.desc_length,
-            )
+            item["desc"] = beautify_string(item["desc"], self.desc_length)
             name = self.generate_detail_name(item)
-            temp_root, actual_root = self.deal_folder_path(
-                root,
-                name,
-                self.folder_mode,
-            )
+            temp_root, actual_root = self.deal_folder_path(root, name, self.folder_mode)
             params = {
                 "tasks": tasks,
                 "name": name,
@@ -332,35 +153,18 @@ class Downloader:
                 "temp_root": temp_root,
                 "actual_root": actual_root,
             }
-            if (t := item["type"]) == _("图集"):
+            if item["type"] == "图集":
                 await self.download_image(
-                    **params,
-                    type_=_("图集"),
-                    skipped=count.skipped_image,
+                    **params, type_=_('图集'), skipped=count.skipped_image
                 )
-            elif t == _("视频"):
+            elif item["type"] == "视频":
                 await self.download_video(
-                    **params,
-                    type_=_("视频"),
-                    skipped=count.skipped_video,
-                )
-            elif t == _("实况"):
-                await self.download_image(
-                    suffix="mp4",
-                    type_=_("实况"),
-                    **params,
-                    skipped=count.skipped_live,
+                    **params, type_=_('视频'), skipped=count.skipped_video
                 )
             else:
-                raise DownloaderError
-            self.download_music(
-                **params,
-                type=_("音乐"),
-            )
+                raise DownloaderError(f"不支持的作品类型: {item['type']}")
             self.download_cover(**params)
-        await self.downloader_chart(
-            tasks, count, self.general_progress_object(), **kwargs
-        )
+        await self.downloader_chart(tasks, count, self.general_progress_object(), **kwargs)
         self.statistics_count(count)
 
     async def downloader_chart(
@@ -502,39 +306,6 @@ class Downloader:
             )
         )
 
-    def download_music(
-        self,
-        tasks: list,
-        name: str,
-        id_: str,
-        item: dict,
-        temp_root: Path,
-        actual_root: Path,
-        key: str = "music_url",
-        switch: bool = False,
-        suffix: str = "mp3",
-        type_: str = _("音乐"),
-        **kwargs,
-    ) -> None:
-        if self.check_deal_music(
-            url := item[key],
-            p := actual_root.with_name(f"{name}.{suffix}"),
-            switch,
-        ):
-            tasks.append(
-                (
-                    url,
-                    temp_root.with_name(f"{name}.{suffix}"),
-                    p,
-                    _("【{type}】{name}").format(
-                        type=type_,
-                        name=name,
-                    ),
-                    id_,
-                    suffix,
-                )
-            )
-
     def download_cover(
         self,
         tasks: list,
@@ -552,17 +323,17 @@ class Downloader:
                 self.static_cover,
                 url := item["static_cover"],
                 not self.is_exists(
-                    p := actual_root.with_name(f"{name}.{static_suffix}")
+                    p := actual_root.with_name(f"{name}.cover.{static_suffix}")
                 ),
             )
         ):
             tasks.append(
                 (
                     url,
-                    temp_root.with_name(f"{name}.{static_suffix}"),
+                    temp_root.with_name(p.name),
                     p,
                     f"【封面】{name}",
-                    id_,
+                    "",
                     static_suffix,
                 )
             )
@@ -571,29 +342,20 @@ class Downloader:
                 self.dynamic_cover,
                 url := item["dynamic_cover"],
                 not self.is_exists(
-                    p := actual_root.with_name(f"{name}.{dynamic_suffix}")
+                    p := actual_root.with_name(f"{name}.motion.{dynamic_suffix}")
                 ),
             )
         ):
             tasks.append(
                 (
                     url,
-                    temp_root.with_name(f"{name}.{dynamic_suffix}"),
+                    temp_root.with_name(p.name),
                     p,
                     f"【动图】{name}",
-                    id_,
+                    "",
                     dynamic_suffix,
                 )
             )
-
-    def check_deal_music(
-        self,
-        url: str,
-        path: Path,
-        switch: bool = False,
-    ) -> bool:
-        """未传入 switch 参数则判断音乐下载开关设置"""
-        return all((switch or self.music, url, not self.is_exists(path)))
 
     @Retry.retry
     async def request_file(
@@ -607,16 +369,12 @@ class Downloader:
         count: SimpleNamespace,
         progress: Progress,
         headers: dict = None,
-        tiktok=False,
         unknown_size=False,
         semaphore: Semaphore = None,
     ) -> bool | None:
         async with semaphore or self.semaphore:
-            client = self.client_tiktok if tiktok else self.client
-            headers = self.__adapter_headers(
-                headers,
-                tiktok,
-            )
+            client = self.client
+            headers = self.__adapter_headers(headers)
             self.__record_request_messages(
                 show,
                 url,
@@ -675,11 +433,6 @@ class Downloader:
             except HTTPError as e:
                 self.log.warning(
                     _("响应码异常: {error_repr}").format(error_repr=repr(e))
-                )
-                self.console.warning(
-                    _(
-                        "如果 TikTok 平台作品下载功能异常，请检查配置文件中 browser_info_tiktok 的 device_id 参数！"
-                    ),
                 )
                 return False
             except RequestException as e:
@@ -754,14 +507,8 @@ class Downloader:
         desensitize = {k: v for k, v in headers.items() if k != "Cookie"}
         self.log.info(f"{show} Headers: {desensitize}", False)
 
-    def __adapter_headers(
-        self,
-        headers: dict,
-        tiktok: bool,
-        *args,
-        **kwargs,
-    ) -> dict:
-        return (headers or self.headers_tiktok if tiktok else self.headers).copy()
+    def __adapter_headers(self, headers: dict = None) -> dict:
+        return (headers or self.headers).copy()
 
     @staticmethod
     def add_count(show: str, id_: str, count: SimpleNamespace):
@@ -769,52 +516,12 @@ class Downloader:
             count.downloaded_image.add(id_)
         elif show.startswith(f"【{_('视频')}】"):
             count.downloaded_video.add(id_)
-        elif show.startswith(f"【{_('实况')}】"):
-            count.downloaded_live.add(id_)
 
-    @staticmethod
-    def data_classification(
-        mode: str = "",
-        mark: str = "",
-        user_id: str = "",
-        user_name: str = "",
-        mix_id: str = "",
-        mix_title: str = "",
-        collect_id: str = "",
-        collect_name: str = "",
-    ) -> tuple[str, str]:
-        match mode:
-            case "post" | "favorite" | "collection":
-                return user_id, mark or user_name
-            case "mix":
-                return mix_id, mark or mix_title
-            case "collects":
-                return collect_id, mark or collect_name
-            case _:
-                raise DownloaderError
-
-    def storage_folder(
-        self,
-        mode: str = "",
-        id_: str = "",
-        name: str = "",
-    ) -> Path:
-        match mode:
-            case "post":
-                folder_name = _("UID{id_}_{name}_发布作品").format(id_=id_, name=name)
-            case "favorite":
-                folder_name = _("UID{id_}_{name}_喜欢作品").format(id_=id_, name=name)
-            case "mix":
-                folder_name = _("MID{id_}_{name}_合集作品").format(id_=id_, name=name)
-            case "collection":
-                folder_name = _("UID{id_}_{name}_收藏作品").format(id_=id_, name=name)
-            case "collects":
-                folder_name = _("CID{id_}_{name}_收藏夹作品").format(id_=id_, name=name)
-            case "detail":
-                folder_name = self.folder_name
-            case _:
-                raise DownloaderError
-        folder = self.root.joinpath(folder_name)
+    def storage_folder(self, id_: str, name: str) -> Path:
+        if not id_.isascii() or not id_.isdigit():
+            raise DownloaderError("归档需要数字格式的抖音 UID")
+        safe_name = self.cleaner.filter_name(name, id_)
+        folder = self.root.joinpath(f"UID{id_}_{safe_name}_发布作品")
         folder.mkdir(exist_ok=True)
         return folder
 
@@ -824,23 +531,6 @@ class Downloader:
             self.cleaner.filter_name(
                 self.split.join(data[i] for i in self.name_format),
                 data["id"],
-            ),
-            length=self.name_length,
-        )
-
-    def generate_music_name(self, data: dict) -> str:
-        """生成音乐文件名称"""
-        return beautify_string(
-            self.cleaner.filter_name(
-                self.split.join(
-                    data[i]
-                    for i in (
-                        "author",
-                        "title",
-                        "id",
-                    )
-                ),
-                default=str(time())[:10],
             ),
             length=self.name_length,
         )
@@ -889,16 +579,7 @@ class Downloader:
                 skipped_count=len(count.skipped_image)
             )
         )
-        self.log.info(
-            _("下载实况作品 {downloaded_image_count} 个").format(
-                downloaded_image_count=len(count.downloaded_live)
-            ),
-        )
-        self.log.info(
-            _("跳过实况作品 {skipped_count} 个").format(
-                skipped_count=len(count.skipped_live)
-            )
-        )
+
 
     def _record_response(
         self,
