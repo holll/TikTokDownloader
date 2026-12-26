@@ -28,9 +28,15 @@ python3 -m venv .venv
 
 ## 运行
 
+Linux/macOS 可运行 `./start.sh`，脚本优先使用 `.venv`，也兼容已有的 `venv`。也可以不经脚本直接运行：
+
 ```bash
 .venv/bin/python main.py
 ```
+
+把 UTF-8 编码的 `url.txt` 放在 `start.sh` 同一目录，每行一个抖音用户主页链接。脚本会跳过空行，按顺序逐个处理；单个主页处理失败会记录并继续。使用文件时，以该列表为准，不再跑 `accounts_urls`。没有 `url.txt` 时按下方配置或交互方式运行；有文件但没有链接时会报错。不再写入 `urlsave.csv`。
+
+不用脚本也可显式指定列表：`.venv/bin/python main.py --url-file url.txt`。
 
 首次运行会在 `Volume/settings.json` 生成配置文件，媒体默认保存在 `Volume/Download/`。请在配置文件中手动填写 Cookie，并在 `accounts_urls` 中填写用户主页链接。旧配置中的非发布作品条目会跳过；如需下载该账号的发布作品，请移除旧 `tab` 字段。
 

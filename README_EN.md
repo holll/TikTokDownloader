@@ -27,9 +27,15 @@ Install dependencies inside the virtual environment rather than into Debian's ex
 
 ## Run
 
+On Linux or macOS, run `./start.sh` to use `.venv` (or an existing `venv` as a fallback). You can also run the entry point directly:
+
 ```bash
 .venv/bin/python main.py
 ```
+
+Put a UTF-8 `url.txt` next to `start.sh`, one Douyin user homepage per line. The launcher skips blank lines, processes the list in order, and logs homepage failures without stopping the remaining entries. The file takes precedence over `accounts_urls`; an empty list is an error. Without `url.txt`, the launcher uses the configured accounts or prompts for input. It does not write `urlsave.csv`.
+
+You can also specify the list directly: `.venv/bin/python main.py --url-file url.txt`.
 
 On the first run, the tool creates `Volume/settings.json`. Downloads go to `Volume/Download/` by default. Enter the Douyin cookie manually and put a Douyin user URL in `accounts_urls`. Legacy entries for non-published posts are skipped; remove the old `tab` field to download an account’s published posts instead. If no account is configured, enter a user homepage URL in the terminal; enter `Q` to quit.
 

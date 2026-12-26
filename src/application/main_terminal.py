@@ -38,12 +38,20 @@ class TikTok:
         self.accounts = parameter.accounts_urls
         self.running = True
 
-    async def run(self, run_command=None):
-        configured = [item for item in self.accounts if getattr(item, "enable", True) and getattr(item, "url", "")]
-        if configured:
-            await self._process_configured(configured)
-            return
-        await self._interactive()
+    async def run(self, urls: list[str] | None = None) -> bool:
+        if urls is not None:
+            accounts = [SimpleNamespace(url=url) for url in urls]
+        else:
+            accounts = [
+                item for item in self.accounts
+                if getattr(item, "enable", True) and getattr(item, "url", "")
+            ]
+        if accounts:
+            return await self._process_configured(accounts)
+        if urls is None:
+            await self._interactive()
+            return True
+        return False
 
     async def _interactive(self):
         while self.running:
@@ -53,7 +61,8 @@ class TikTok:
                 return
             await self._process_url(url)
 
-    async def _process_configured(self, accounts):
+    async def _process_configured(self, accounts) -> bool:
+        ok = True
         for index, item in enumerate(accounts, start=1):
             if not await self._process_url(
                 item.url,
@@ -62,9 +71,11 @@ class TikTok:
                 latest=getattr(item, "latest", ""),
                 pages=None,
             ):
+                ok = False
                 self.logger.warning(f"账号处理失败：{item.url}")
             if index != len(accounts):
                 await suspend(index, self.console)
+        return ok
 
     async def _process_url(self, url: str, mark: str = "", earliest: str = "", latest: str = "", pages=None):
         links = await self.links.run(url, type_="user")

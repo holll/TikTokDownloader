@@ -50,8 +50,8 @@ class TikTokDownloader:
             **data,
         )
 
-    async def run(self):
+    async def run(self, urls: list[str] | None = None) -> bool:
         self.console.print(
             f"{PROJECT_NAME}\n项目地址: {REPOSITORY}\n项目文档: {DOCUMENTATION_URL}\n开源许可: {LICENCE}\n"
         )
-        await TikTok(self.parameter, self.database).run()
+        return await TikTok(self.parameter, self.database).run(urls)
